@@ -1,66 +1,800 @@
-/* Import font configuration */
-@import './styles/fonts.css';
+@import '@fontsource-variable/instrument-sans/wdth.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@property --p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --grand {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer base {
+  :root {
+    /* One curve for everything that moves: quick to leave, slow to settle. */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    /* The same feel as the springs on the home page: a small overshoot. */
+    --spring: var(--ease);
+  }
+
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root {
+      --spring: linear(0, 0.063, 0.217, 0.41, 0.601, 0.764, 0.886, 0.967, 1.014, 1.034, 1.037, 1.031, 1.022, 1.013, 1.006, 1.001, 1);
+    }
+  }
+
+  :root {
+    /* The tool names when they're the headline. */
+    --word: clamp(2.9rem, 1.2rem + 5vw, 5.25rem);
+    --home-word: clamp(1.25rem, 0.35rem + 1.9vw, 1.875rem);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+
   body {
-    font-feature-settings: "rlig" 1, "calt" 1;
-    background-color: #E5E0D8;
-    color: #292524;
+    @apply bg-ground font-sans text-base text-ink antialiased;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #48658f;
+    outline-offset: 2px;
+  }
+
+  button,
+  input,
+  select {
+    font-stretch: inherit;
+    letter-spacing: inherit;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background: #f0e4c8;
   }
 }
 
 @layer components {
-  .elegant-card {
-    @apply bg-white/80 backdrop-blur-sm border border-neutral-200/50 shadow-lg transition-shadow duration-300;
+  .display {
+    font-weight: 500;
+    letter-spacing: -0.028em;
   }
 
-  .elegant-card:hover {
-    @apply shadow-xl;
+  /* Instrument Sans has a width axis. Anything inside a timetable cell runs narrow, so
+     a full course code still fits a phone-sized column. */
+  .narrow {
+    font-stretch: 80%;
   }
 
-  .glass-effect {
-    @apply bg-white/20 backdrop-blur-md border border-white/30 shadow-xl;
+  .btn {
+    @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded px-5 font-medium;
+    transition:
+      color 200ms,
+      background-color 200ms,
+      border-color 200ms,
+      transform 400ms var(--ease);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+    transition-duration: 200ms, 200ms, 200ms, 80ms;
+  }
+
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .btn-solid {
+    @apply btn bg-navy text-white hover:bg-navy-soft disabled:hover:bg-navy;
+  }
+
+  .btn-line {
+    @apply btn border border-line bg-white text-ink hover:border-line-strong disabled:hover:border-line;
+  }
+
+  .btn-small {
+    @apply min-h-[2.25rem] px-3 text-sm;
+  }
+
+  .link {
+    @apply font-medium underline decoration-gold decoration-1 underline-offset-4 hover:text-blue hover:decoration-blue;
+    transition:
+      color 200ms,
+      text-decoration-color 200ms;
+  }
+
+  .field {
+    @apply block min-h-[2.75rem] w-full rounded border border-line-strong bg-white px-3 py-2 text-ink placeholder:text-ink-faint hover:border-navy;
+  }
+
+  .field:focus {
+    @apply border-blue;
+    outline: 3px solid #edf1f6;
+    outline-offset: 0;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium;
+  }
+
+  select.field {
+    appearance: none;
+    padding-right: 2.25rem;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23646973' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.75rem center;
+  }
+
+  /* Numbers typed straight into a sentence on the home page. */
+  .blank {
+    @apply inline-block border-0 border-b-2 border-gold bg-transparent p-0 text-right;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  /* Hug the digits where the browser can; the inline width is the fallback. */
+  @supports (field-sizing: content) {
+    .blank {
+      field-sizing: content;
+      width: auto !important;
+      min-width: 0.6em;
+    }
+  }
+
+  .blank::-webkit-inner-spin-button,
+  .blank::-webkit-outer-spin-button,
+  .plain-number::-webkit-inner-spin-button,
+  .plain-number::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .plain-number {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  /* The week. A class keeps its element when the schedule changes, so it slides
+     from its old slot to its new one. */
+  .block-move {
+    transition:
+      transform 700ms var(--ease),
+      height 700ms var(--ease);
+    transition-delay: calc(var(--i) * 12ms);
+  }
+
+  .score-move {
+    transition:
+      transform 800ms var(--spring),
+      left 800ms var(--spring),
+      width 800ms var(--spring);
+    transition-delay: calc(var(--i) * 14ms);
+  }
+
+  .block-in {
+    animation: block-in 600ms var(--ease) backwards;
+    animation-delay: calc(var(--i) * 45ms + var(--wait, 0ms));
+  }
+
+  @keyframes block-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+    }
+  }
+
+  /* Things arriving: a page, a result, a course in a list. */
+  .rise {
+    animation: rise 700ms var(--ease) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  .pop {
+    animation: pop 260ms var(--ease);
+    transform-origin: var(--from, top);
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+
+  /* A phrase on the home page. Asking for it wipes a marker across it. */
+  .wish {
+    @apply rounded-sm px-[0.06em] text-left text-ink-faint;
+    margin-inline: -0.06em;
+    letter-spacing: inherit;
+    background:
+      linear-gradient(#d3aa5a, #d3aa5a) no-repeat left bottom / 0% 0.05em,
+      linear-gradient(#f8f2e4, #f8f2e4) no-repeat left / 0% 100%,
+      linear-gradient(#c9cbcc, #c9cbcc) no-repeat left bottom / 100% 0.03em;
+    transition:
+      background-size 800ms var(--ease),
+      color 400ms;
+  }
+
+  .wish:hover {
+    color: #2b2f36;
+  }
+
+  .wish[aria-pressed='true'] {
+    color: #2b2f36;
+    background-size:
+      100% 0.05em,
+      100% 100%,
+      100% 0.03em;
+  }
+
+  /* The part of the week a wish rules out. */
+  .shade {
+    @apply absolute inset-y-0;
+    background: #f8f8f6 repeating-linear-gradient(135deg, #e5e5e1 0 1px, transparent 1px 7px);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 900ms var(--ease);
+  }
+
+  .shade[data-on='true'] {
+    clip-path: inset(0);
+  }
+
+  /* The travelling blocks. See ui/Flow.jsx. */
+  .flow {
+    @apply pointer-events-none absolute inset-0 z-10;
+  }
+
+  .flow-block {
+    @apply pointer-events-auto absolute left-0 top-0 cursor-grab select-none overflow-hidden text-sm leading-tight;
+    border-radius: 6px;
+    will-change: transform;
+    animation: late 500ms backwards;
+  }
+
+  .flow-block[data-held] {
+    @apply cursor-grabbing;
+    z-index: 3 !important;
+    box-shadow: 0 14px 34px rgb(43 47 54 / 0.16);
+  }
+
+  .flow-label {
+    @apply absolute inset-0 overflow-hidden whitespace-nowrap px-[3px] py-1 text-[0.6875rem] opacity-0 sm:px-2 sm:py-1.5 sm:text-sm sm:leading-tight;
+    transition: opacity 160ms;
+  }
+
+  .flow-label > b {
+    @apply block font-semibold;
+  }
+
+  .flow-block[data-scene='week'] .flow-label[data-for='week'],
+  .flow-block[data-scene='bars'] .flow-label[data-for='bars'] {
+    opacity: 1;
+    transition: opacity 400ms 350ms;
+  }
+
+  .flow-level {
+    @apply absolute inset-0 origin-left opacity-0;
+    transition:
+      opacity 300ms,
+      transform 700ms var(--ease);
+  }
+
+  .flow-block[data-scene='bars'] .flow-level {
+    opacity: 0.2;
+  }
+
+  .flow-line {
+    @apply absolute left-0 top-0 w-px bg-gold;
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+
+  .flow-line[data-on='yes'] {
+    opacity: 1;
+  }
+
+  .flow-line > span {
+    @apply absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-sm bg-ink px-1.5 py-0.5 text-xs text-white;
+  }
+
+  /* A choice made inside a sentence. */
+  .inline-pick {
+    @apply cursor-pointer rounded-sm border-0 bg-transparent font-medium text-ink;
+    appearance: none;
+    field-sizing: content;
+    padding: 0.1em 1.05em 0.1em 0.15em;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23646973' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 0.1em center / 0.7em,
+      linear-gradient(#c9cbcc, #c9cbcc) no-repeat left bottom / 100% 1px;
+    transition: background-color 200ms;
+  }
+
+  .inline-pick:hover {
+    background-color: #f2f2ef;
+  }
+
+  .inline-pick[data-set='true'] {
+    background-color: #f8f2e4;
+  }
+
+  .roll {
+    @apply relative inline-block;
+    clip-path: inset(0);
+  }
+
+  .roll-strip {
+    @apply absolute inset-0;
+    transition: transform 700ms var(--ease);
+  }
+
+  /* Drawn here rather than in the page, so copied text has just the number. */
+  .roll-strip::before {
+    content: '0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9';
+    white-space: pre;
+  }
+
+  /* The bar, and the headline that shrinks into it. See ui/Shell.jsx. */
+  .bar {
+    --p: 1;
+    @apply sticky top-0 z-40 border-b border-transparent bg-ground;
+    overflow-x: clip;
+    transition: border-color 300ms;
+  }
+
+  .bar[data-gliding] {
+    transition:
+      border-color 300ms,
+      --p 700ms var(--ease),
+      --grand 700ms var(--ease);
+  }
+
+  .bar[data-ruled='true'] {
+    @apply border-line;
+  }
+
+  /*
+   * Two numbers place the words. --p is how far they've shrunk into the bar.
+   * --grand is what they shrink from: 1 is the headline of a tool page, 0 is
+   * the home page, where they rest beside the logo so its own headline leads.
+   */
+  .words {
+    @apply absolute;
+    --edge: 1rem;
+    --up: calc(var(--grand) * (1 - var(--p)));
+    --rest: calc(var(--home-word) + (var(--word) - var(--home-word)) * var(--grand));
+    left: calc(10.25rem + (var(--edge) - 10.25rem) * var(--up));
+    /* 0.935em is the drop to the baseline, so every size stands on the logo's. */
+    top: calc(2.4rem - 0.935em + (2.7rem + 0.935em) * var(--up));
+    font-size: calc(var(--rest) + (1rem - var(--rest)) * var(--p));
+    line-height: 1.6;
+    letter-spacing: calc((-0.02em - 0.02em * var(--grand)) * (1 - var(--p)));
+    font-weight: 500;
+  }
+
+  .words > div {
+    @apply flex whitespace-nowrap;
+    gap: calc((0.85 - 0.55 * var(--up) + 0.6 * var(--p)) * 1em);
+    transform: translateX(calc(var(--shift, 0px) * (1 - var(--p))));
+    transition: transform 700ms var(--ease);
+  }
+
+  .words a {
+    line-height: 1.2;
+    /* Smaller words need a darker grey to stay readable. */
+    color: color-mix(in srgb, #868a91 calc(var(--grand) * 100%), #646973);
+    font-stretch: 76%;
+    transition:
+      font-stretch 600ms var(--ease),
+      color 300ms;
+  }
+
+  .words a:hover {
+    color: #2b2f36;
+    font-stretch: 88%;
+  }
+
+  .words a[aria-current='page'],
+  .bar[data-small='true'] .words a {
+    font-stretch: 100%;
+  }
+
+  .bar[data-small='true'] .words a {
+    color: #646973;
+  }
+
+  .bar .words a[aria-current='page'],
+  .bar .words a:hover {
+    color: #2b2f36;
+  }
+
+  /* There's no room in a phone's bar. The tabs under your thumb take over. */
+  @media (max-width: 767px) {
+    .words {
+      opacity: calc(1 - var(--p) * 1.6);
+    }
+
+    .bar[data-small='true'] .words {
+      visibility: hidden;
+    }
+
+    /* The ones that have slid off the left edge. */
+    .words a:has(~ a[aria-current='page']) {
+      visibility: hidden;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .words {
+      --edge: 1.5rem;
+    }
+  }
+
+  /* About and you, in the same voice as the rest of the bar. */
+  .account {
+    @apply relative top-px flex min-h-11 cursor-pointer items-center gap-1.5 text-base font-medium text-ink-mid;
+    transition: color 300ms;
+  }
+
+  .account:hover,
+  .account[aria-current='page'],
+  [open] > .account {
+    @apply text-ink;
+  }
+
+  .account svg {
+    transition: transform 400ms var(--ease);
+  }
+
+  [open] > .account svg {
+    transform: rotate(180deg);
+  }
+
+  /* Leaves room for the headline above a tool. */
+  .tool {
+    @apply mx-auto max-w-page px-4 pb-6 sm:px-6;
+    padding-top: calc(var(--word) * 1.2 + 3.25rem);
+  }
+
+  /* Blocks in flight. See ui/fly.js. */
+  .sky {
+    @apply pointer-events-none fixed inset-0 z-30 overflow-hidden;
+  }
+
+  .sky > div {
+    @apply absolute left-0 top-0;
+    border-radius: 6px;
+    will-change: transform;
+    transition: background-color 500ms;
+  }
+
+  [data-away] {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  [data-landed] {
+    animation: ink 450ms backwards !important;
+  }
+
+  @keyframes ink {
+    from {
+      color: transparent;
+    }
+  }
+
+  .flow[data-carried] .flow-block {
+    animation: none;
+  }
+
+  /* A tool's question. Everything in it that you can change looks changeable. */
+  .ask {
+    @apply text-ink-mid;
+    font-size: clamp(1.3rem, 1rem + 1.15vw, 1.85rem);
+    letter-spacing: -0.015em;
+    line-height: 1.95;
+  }
+
+  .ask .inline-pick {
+    line-height: 1.35;
+    padding-block: 0;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-[6px] pl-[0.4em] font-semibold;
+    margin-left: 0.12em;
+    line-height: 1.45;
+    animation: chip 600ms var(--spring);
+  }
+
+  .chip > button {
+    @apply grid h-[1.45em] w-[1.4em] place-items-center rounded-[6px] opacity-60;
+    transition: opacity 200ms;
+  }
+
+  .chip > button:hover {
+    opacity: 1;
+  }
+
+  @keyframes chip {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+
+  .cell {
+    @apply rounded-none border-0 border-b border-line-strong bg-transparent p-0 text-center font-medium uppercase text-ink placeholder:font-normal placeholder:normal-case placeholder:text-[#8A8E95];
+    height: 1.5em;
+    font-size: inherit;
+    transition:
+      border-color 200ms,
+      background-color 200ms;
+  }
+
+  .cell:hover:enabled {
+    @apply border-navy;
+  }
+
+  .cell:focus {
+    @apply border-gold bg-gold-pale;
+    outline: none;
+    box-shadow: 0 1px 0 #d3aa5a;
+  }
+
+  .cell:disabled {
+    @apply border-line;
+  }
+
+  .waiting {
+    @apply block h-6 w-6 rounded-[5px];
+    animation: waiting 1.2s calc(var(--i) * 130ms) var(--ease) infinite;
+  }
+
+  @keyframes waiting {
+    30% {
+      transform: translateY(-10px) rotate(-8deg);
+    }
+
+    60%,
+    100% {
+      transform: none;
+    }
+  }
+
+  .glyph-block {
+    @apply absolute rounded-[6px];
+    transition:
+      left 900ms var(--spring),
+      top 900ms var(--spring),
+      width 900ms var(--spring),
+      height 900ms var(--spring),
+      transform 900ms var(--spring),
+      background-color 500ms,
+      translate 500ms var(--ease);
+    transition-delay: calc(var(--i) * 12ms), calc(var(--i) * 12ms), calc(var(--i) * 12ms), calc(var(--i) * 12ms), calc(var(--i) * 12ms), 0ms, 0ms;
+    animation: glyph 800ms calc(var(--i) * 25ms) var(--ease) backwards;
+  }
+
+  @keyframes glyph {
+    from {
+      opacity: 0;
+      translate: 0 -40px;
+    }
+  }
+
+  /* Deadlines drop into their week, and spread a little when you point at it. */
+  .strip-block {
+    @apply block w-full rounded-[6px];
+    animation: strip 800ms calc(var(--i) * 35ms) var(--ease) backwards;
+    transition:
+      transform 500ms var(--spring),
+      height 700ms var(--ease);
+  }
+
+  @keyframes strip {
+    from {
+      opacity: 0;
+      transform: translateY(-60px);
+    }
+  }
+
+  button.strip-week:hover .strip-block {
+    transform: translateY(calc(var(--n) * -5px));
+  }
+
+  /* A row being ruled in, then written on. */
+  .unfold {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .unfold.seen {
+    clip-path: inset(-1rem -1rem -1rem -1rem);
+    transition: clip-path 1100ms var(--ease);
+  }
+
+  /* What you're looking for, typed into the forum's sentence. */
+  .about {
+    @apply rounded-none border-0 border-b border-line-strong bg-transparent p-0 font-medium text-ink placeholder:font-normal placeholder:text-[#8A8E95];
+    font-size: inherit;
+    line-height: 1.35;
+    width: 11ch;
+    max-width: 100%;
+    transition: border-color 200ms;
+  }
+
+  @supports (field-sizing: content) {
+    .about {
+      field-sizing: content;
+      width: auto;
+      min-width: 5ch;
+    }
+  }
+
+  .about:focus {
+    @apply border-gold bg-gold-pale;
+    outline: none;
+    box-shadow: 0 1px 0 #d3aa5a;
+  }
+
+  .post-row {
+    @apply flex gap-4 border-t border-line py-7 sm:gap-8;
+  }
+
+  .post-row > [data-block] {
+    transition: transform 600ms var(--spring);
+  }
+
+  .post-row:hover > [data-block] {
+    transform: rotate(-5deg) scale(1.04);
+  }
+
+  /* The line draws itself under a title, following however it wraps. */
+  .post-title {
+    background: linear-gradient(#d3aa5a, #d3aa5a) no-repeat left bottom / 0% 1px;
+    transition: background-size 600ms var(--ease);
+  }
+
+  .post-row:hover .post-title,
+  .post-title:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  .story-line {
+    @apply absolute inset-0 origin-left bg-gold;
+    height: 2px;
+    top: -0.5px;
+    transition: transform 900ms var(--ease);
+  }
+
+  /* How far a mark fills its slice of the course. */
+  .level {
+    @apply absolute inset-0;
+    transition: transform 800ms var(--spring);
+  }
+
+  [data-away] + div .level {
+    transform: translateY(100%) !important;
+  }
+
+  .level[data-held] {
+    transition-duration: 80ms;
+  }
+
+  .underline-slide {
+    @apply pointer-events-none absolute left-0 h-0.5 w-[100px] origin-left bg-gold;
+    transition:
+      transform 550ms var(--ease),
+      opacity 250ms;
+  }
+
+  nav.fixed .underline-slide {
+    top: -1px;
+  }
+
+  .thumb-lift {
+    transition:
+      border-color 200ms,
+      box-shadow 400ms var(--ease),
+      transform 400ms var(--ease);
+  }
+
+  .thumb-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgb(43 47 54 / 0.06);
+  }
+
+  .late {
+    animation: late 200ms 350ms backwards;
+  }
+
+  @keyframes late {
+    from {
+      opacity: 0;
+    }
+  }
+
+}
+
+dialog {
+  opacity: 0;
+  transform: translateY(12px) scale(0.985);
+  transition:
+    opacity 220ms,
+    transform 450ms var(--ease),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 220ms,
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+dialog[open],
+dialog[open]::backdrop {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+
+  dialog[open]::backdrop {
+    opacity: 0;
   }
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  @apply bg-neutral-100;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-primary-400 rounded-full;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-primary-600;
-}
-
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
-}
-
-/* Loading animations */
-@keyframes shimmer {
-  0% {
-    background-position: -200px 0;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
   }
-  100% {
-    background-position: calc(200px + 100%) 0;
-  }
-}
 
-.shimmer {
-  animation: shimmer 2s infinite;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200px 100%;
+  .waiting {
+    animation: none !important;
+  }
 }

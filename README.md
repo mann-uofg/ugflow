@@ -51,7 +51,6 @@ Deliver reliable, fast academic tooling without lock‑in or hidden data practic
 
 ### UX
 - Accessible, responsive UI
-- Motion-enhanced interactions (Framer Motion)
 - Centralized auth context
 
 ---
@@ -101,8 +100,7 @@ Data flow:
 ### Frontend
 - React 18, Vite, React Router
 - Tailwind CSS
-- Framer Motion
-- Recharts (dashboard)
+- Instrument Sans (self-hosted variable font)
 - React Helmet Async (SEO)
 - Lucide Icons
 - EmailJS (contact form)
@@ -137,10 +135,10 @@ backend/
 frontend/
   index.html
   src/
-    App.jsx
-    components/
-    pages/
-    contexts/
+    App.jsx     # routes
+    lib/        # API client, auth, schedule search, grades, deadlines (no UI)
+    ui/         # shared pieces: header, flying blocks, week grid, course picker
+    pages/      # one file per route
 conda.yaml
 backend_setup.md
 backend_documentation.md
@@ -168,18 +166,24 @@ Precomputation pattern:
 
 ## Frontend Overview
 
-| Module / Page | Description |
-|---------------|-------------|
-| Home | Landing / marketing |
-| About | Team, tech transparency, contact |
-| Scheduler | Interactive conflict-free builder |
-| GPA Calculator | Term + weighted grade modeling |
-| Event Builder | Extract / manage course events |
-| Co‑op Forum | Listing, detail, commenting |
-| Dashboard | Usage + performance metrics |
-| Privacy / Auth | Legal + verification flows |
+| Page | File | What it does |
+|------|------|--------------|
+| `/` | `Home.jsx`, `ui/Flow.jsx` | One set of blocks that travels down the page: week, term, grade bars. Geometry and springs are in `lib/flow.js` |
+| `/conflict-free-schedule` | `Schedule.jsx` | Finds section combinations that don't clash, with filters |
+| `/schedule` | `Deadlines.jsx` | Due dates by week or month, calendar export |
+| `/gpa-calculator` | `Grades.jsx` | Marks, targets and GPA |
+| `/coop-forum` | `Forum.jsx`, `Post.jsx` | Posts, nested comments, voting |
+| `/dashboard` | `Status.jsx` | Usage and response times |
+| `/auth`, `/verify-email/:token` | `SignIn.jsx`, `Verify.jsx` | Accounts and email verification |
+| `/about`, `/privacy` | `About.jsx`, `Privacy.jsx` | Team, contact, privacy policy |
 
-Central auth context provides global state + guards.
+Moving between pages: anything marked `data-block` is picked up by `ui/fly.js` just before its page goes
+away and lands on the `data-block` elements of the next page. Give both ends the same `data-course` and
+a block keeps to its own course. The pictures on the sign-in, forum, about, privacy and 404 pages are
+`ui/Glyph.jsx`, drawn from the shapes in `lib/glyphs.js`. All of it is switched off when the visitor's
+system asks for reduced motion.
+
+Colours, type sizes and radii live in `tailwind.config.js`; course colours are in `src/lib/paint.js`.
 
 ---
 
@@ -213,9 +217,12 @@ python backend/manage.py runserver
 cd frontend
 npm install
 npm run dev
+npm test        # schedule, grade and deadline logic
 ```
 
-Visit: http://localhost:5173
+Set `VITE_API_URL` if the backend isn't on the same origin.
+
+Visit: http://localhost:3000
 
 ---
 
@@ -338,5 +345,5 @@ npm run dev
 - backend_documentation.md
 - metrics/tasks.py
 - metrics/models.py
-- frontend/src/pages/DashboardPage.jsx
-- frontend/src/pages/AboutPage.jsx
+- frontend/src/pages/Status.jsx
+- frontend/src/pages/About.jsx

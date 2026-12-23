@@ -1,79 +1,40 @@
 /** @type {import('tailwindcss').Config} */
+
+// Quiet on purpose. The page is nearly white and nearly grey, one muted slate
+// does all the actions, and gold (from the gryphon's beak) only ever appears as
+// a thin line. The courses are the one place with colour: see lib/paint.js.
+// Stock Tailwind colours are replaced, not extended.
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
-    extend: {
-      colors: {
-        // Main theme colors
-        background: '#E5E0D8',
-        primary: {
-          50: '#f0f4f7',
-          100: '#dae6ed',
-          200: '#b8d0de',
-          300: '#8bb4c8',
-          400: '#5a94b0',
-          500: '#456882',
-          600: '#3d5a73',
-          700: '#344c61',
-          800: '#2e4052',
-          900: '#293645',
-        },
-        // Neutral colors for text and borders
-        neutral: {
-          50: '#fafaf9',
-          100: '#f5f5f4',
-          200: '#e7e5e4',
-          300: '#d6d3d1',
-          400: '#a8a29e',
-          500: '#78716c',
-          600: '#57534e',
-          700: '#44403c',
-          800: '#292524',
-          900: '#1c1917',
-        }
-      },
-      fontFamily: {
-        sans: ['var(--font-primary)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-secondary)', 'serif'],
-        display: ['var(--font-primary)', 'system-ui', 'sans-serif'],
-      },
-      animation: {
-        'float': 'float 6s ease-in-out infinite',
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'bounce-slow': 'bounce 3s infinite',
-        'fade-in': 'fadeIn 0.8s ease-out',
-        'slide-up': 'slideUp 0.6s ease-out',
-        'firefly': 'firefly 8s ease-in-out infinite',
-        'firefly-glow': 'firefly-glow 2s ease-in-out infinite alternate',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-20px)' },
-        },
-        fadeIn: {
-          '0%': { opacity: '0', transform: 'translateY(20px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        slideUp: {
-          '0%': { opacity: '0', transform: 'translateY(30px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        firefly: {
-          '0%, 100%': { transform: 'translateY(0px) translateX(0px)', opacity: '0' },
-          '25%': { transform: 'translateY(-20px) translateX(10px)', opacity: '0.8' },
-          '50%': { transform: 'translateY(-10px) translateX(-15px)', opacity: '0.4' },
-          '75%': { transform: 'translateY(-30px) translateX(5px)', opacity: '1' },
-        },
-        'firefly-glow': {
-          '0%': { boxShadow: '0 0 5px #456882, 0 0 10px #456882, 0 0 15px #456882' },
-          '100%': { boxShadow: '0 0 10px #456882, 0 0 20px #456882, 0 0 30px #456882' },
-        }
-      }
+    colors: {
+      transparent: 'transparent',
+      current: 'currentColor',
+      white: '#FFFFFF',
+      ground: '#F8F8F6',
+      wash: '#F2F2EF',
+      line: { DEFAULT: '#E5E5E1', strong: '#8E9298' },
+      ink: { DEFAULT: '#2B2F36', mid: '#646973', faint: '#6A6F78' },
+      navy: { DEFAULT: '#3A475C', soft: '#2C3747' },
+      blue: { DEFAULT: '#48658F', pale: '#EDF1F6' },
+      gold: { DEFAULT: '#D3AA5A', pale: '#F8F3E7' },
+      bad: { DEFAULT: '#9B4238', pale: '#F8EEEC' },
+      good: { DEFAULT: '#3B6853', pale: '#ECF3EF' },
     },
+    fontFamily: { sans: ['"Instrument Sans Variable"', '"Instrument Sans"', 'system-ui', 'sans-serif'] },
+    fontSize: {
+      xs: ['0.75rem', '1rem'],
+      sm: ['0.875rem', '1.25rem'],
+      base: ['1rem', '1.55rem'],
+      lg: ['1.125rem', '1.7rem'],
+      xl: ['1.375rem', '1.75rem'],
+      '2xl': ['1.75rem', '2.1rem'],
+      '3xl': ['clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem)', '1.18'],
+      '4xl': ['clamp(2rem, 1.3rem + 2.8vw, 3.6rem)', '1.14'],
+      '5xl': ['clamp(2.3rem, 1rem + 5.2vw, 5.1rem)', '1.12'],
+    },
+    borderRadius: { none: '0', sm: '4px', DEFAULT: '8px', lg: '14px', full: '9999px' },
+    extend: { maxWidth: { page: '76rem' } },
   },
   plugins: [],
 }

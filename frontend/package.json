@@ -1,35 +1,24 @@
 {
-  "name": "UGflow-frontend",
-  "version": "0.1.0",
+  "name": "ugflow-frontend",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test src/lib"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
-    "@mui/x-charts": "^8.10.0",
-    "@react-three/drei": "^9.88.0",
-    "@react-three/fiber": "^8.15.0",
-    "chart.js": "^4.5.0",
-    "clsx": "^2.1.1",
-    "framer-motion": "^10.16.0",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
     "lucide-react": "^0.294.0",
-    "motion": "^12.23.12",
     "react": "^18.2.0",
-    "react-chartjs-2": "^5.3.0",
     "react-dom": "^18.2.0",
     "react-helmet-async": "^2.0.5",
-    "react-router-dom": "^6.8.0",
-    "recharts": "^3.1.2",
-    "tailwind-merge": "^2.6.0",
-    "three": "^0.158.0"
+    "react-router-dom": "^6.8.0"
   },
   "devDependencies": {
-    "@types/react": "^18.2.0",
-    "@types/react-dom": "^18.2.0",
     "@vitejs/plugin-react": "^4.2.0",
     "autoprefixer": "^10.4.16",
     "postcss": "^8.4.32",
